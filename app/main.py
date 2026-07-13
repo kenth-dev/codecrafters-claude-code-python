@@ -1,4 +1,5 @@
 import argparse
+import json
 import os
 import sys
 
@@ -47,11 +48,19 @@ def main():
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
 
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
+    message = chat.choices[0].message
 
-    # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
+    if message.tool_calls:
+        # LLM wants to call a tool — handle the first tool call
+        tool_call = message.tool_calls[0]
+        args_json = json.loads(tool_call.function.arguments)
+        file_path = args_json["file_path"]
+
+        with open(file_path) as f:
+            print(f.read(), end="")
+    else:
+        # Normal text response
+        print(message.content)
 
 
 if __name__ == "__main__":
