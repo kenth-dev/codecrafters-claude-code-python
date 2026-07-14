@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
 
 from dotenv import load_dotenv
@@ -47,6 +48,22 @@ TOOLS = [{
             "required": ["file_path", "content"]
         }
     }
+}, {
+    "type": "function",
+    "function": {
+        "name": "Bash",
+        "description": "Execute a shell command",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "command": {
+                    "type": "string",
+                    "description": "The command to execute"
+                }
+            },
+            "required": ["command"]
+        }
+    }
 }]
 
 
@@ -68,6 +85,12 @@ def execute_tool(tool_call):
         with open(file_path, "w") as f:
             f.write(content)
         return "File written successfully"
+    elif name == "Bash":
+        command = args["command"]
+        print(f"Running command: {command}", file=sys.stderr)
+        result = subprocess.run(command, shell=True, capture_output=True, text=True)
+        output = result.stdout + result.stderr
+        return output if output else ""
     else:
         return f"Unknown tool: {name}"
 
