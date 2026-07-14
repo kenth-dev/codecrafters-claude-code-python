@@ -27,16 +27,49 @@ TOOLS = [{
             "required": ["file_path"]
         }
     }
+}, {
+    "type": "function",
+    "function": {
+        "name": "Write",
+        "description": "Write content to a file",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "The path of the file to write to"
+                },
+                "content": {
+                    "type": "string",
+                    "description": "The content to write to the file"
+                }
+            },
+            "required": ["file_path", "content"]
+        }
+    }
 }]
 
 
 def execute_tool(tool_call):
     """Execute a tool call and return the result."""
+    name = tool_call.function.name
     args = json.loads(tool_call.function.arguments)
-    file_path = args["file_path"]
-    print(f"Reading file: {file_path}", file=sys.stderr)
-    with open(file_path) as f:
-        return f.read()
+
+    if name == "Read":
+        file_path = args["file_path"]
+        print(f"Reading file: {file_path}", file=sys.stderr)
+        with open(file_path) as f:
+            return f.read()
+    elif name == "Write":
+        file_path = args["file_path"]
+        content = args["content"]
+        print(f"Writing file: {file_path}", file=sys.stderr)
+        os.makedirs(os.path.dirname(file_path), exist_ok=True) if os.path.dirname(file_path) else None
+        with open(file_path, "w") as f:
+            f.write(content)
+        return "File written successfully"
+    else:
+        return f"Unknown tool: {name}"
 
 
 def main():
